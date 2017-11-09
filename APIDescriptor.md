@@ -1,10 +1,12 @@
 # APIDescriptor
 
-Functional API Descriptor (Methods can be chained). 
+Functional (Factory) API Descriptor (Methods can be chained). 
 
 ## API
 
 ### http(path: String,verb: String): this
+
+Write HTTP Verbosity and path
 
 ```js
 Descriptor.http('/hello','post');
@@ -12,25 +14,27 @@ Descriptor.http('/hello','post');
 
 ### get(path: String): this
 
-Shortcut for Descriptor.http(path,'get');
+Shortcut for `Descriptor.http(path,'get')`
 
 ### post(path: String): this
 
-Shortcut for Descriptor.http(path,'post');
+Shortcut for `Descriptor.http(path,'post')`
 
 ### put(path: String): this
 
-Shortcut for Descriptor.http(path,'put');
+Shortcut for `Descriptor.http(path,'put')`
 
 ### delete(path: String): this
 
-Shortcut for Descriptor.http(path,'get');
+Shortcut for `Descriptor.http(path,'delete')`
 
 ### patch(path: String): this
 
-Shortcut for Descriptor.http(path,'patch');
+Shortcut for `Descriptor.http(path,'patch')`
 
 ### accept({ arg: String, type: String, required: Boolean, source?: String }): this
+
+Add a new accepted argument ! The source is optional and can be set to : res,req or body ! 
 
 ```js
 Descriptor.accept({ arg : 'login', type: 'string', required: true });
@@ -74,6 +78,35 @@ Denya principalId Role (dynamic-role only) to access the remoteMethod
 Descriptor.deny('everyone','READ');
 ```
 
+### status(code: Number): this
+
+Setup the response status ! 
+
+### errorStatus(errorCode: number): this 
+
+Setup the error code returned by the response in case of any error ! 
+
 ### getDescriptor(): Object
 
 Return the Swagger 2.0 descriptor as Object for the remoteMethod of Loopback model.
+
+The returned object is something like this : 
+
+```js
+{
+    http: {
+        verb: 'http',
+        path: '/path'
+    },
+    accepts: [
+        {
+            arg: 'yourArg',
+            type: 'string'
+        }
+    ],
+    returns: {
+        arg: 'response', 
+        type: 'string'
+    }
+};
+```
