@@ -18,9 +18,9 @@ module.exports = MyModel.export();
 
 ## API
 
-### constructor()
+### constructor(options)
 
-Create a new advanced model (no options)
+Create a new advanced model (no options). The only option available is `isAuthenticated`. The default value of this option is `false` but if you update it for `true` all remoteMethods will be locked to only `$authenticated` role.
 
 ### export(customHandler: Function): Function
 
@@ -28,7 +28,7 @@ Export model. Can take a customHandler (will be executed like the original loopb
 
 ```js
 module.exports = MyModel.export((Model) => {
-    // ... Use Model here!
+    // ... Use original Model handler here!
 });
 ```
 
@@ -60,6 +60,7 @@ Available property configuration (Exactly the same as Model validator).
 | Property | Type |
 | --- | --- |
 | unique | Boolean |
+| presence | Boolean |
 | min_length | Number |
 | max_length | Number |
 | numeric | Boolean |
@@ -77,11 +78,15 @@ async function listObjects({ params = [], model, app }) {
     const { AccessToken } = app.model; // App is directly returned into the function middleware
     return await model.find({});
 }
-MyModel.registerRemoteMethod(listObjects,void 0);
+MyModel.registerRemoteMethod(listObjects,(E) => {
+    console.error('Catch error from listObjects method right here');
+    console.error(E);
+    throw E; // Throw into the middleware (or skip)
+});
 ```
 
 The method will return a new APIDescriptor object to describe the REST endpoint ! (See the APIDescriptor API for further informations).
 
 ### observe(hookName: string,hookHandler: Function): this
 
-Observe overhead of the original observe method!
+Observe overhead of the original observe Model method (nothing new right here).
