@@ -32,6 +32,17 @@ module.exports = MyModel.export((Model) => {
 });
 ```
 
+### defaultErrorHandler(handler: Function): this
+
+Define a default error handler that will be used by default by every remoteMethod
+
+```js
+MyModel.defaultErrorHandler(function errorHandler(E) {
+    console.error('Remote method failed!');
+    return true; // Dont throw an error into the middleware.
+});
+```
+
 ### disableAllMethods(except: Array<String>): this
 
 Disable all built-in methods (You can pass a array of strings with all built-in methods you doesn't want to deactive)
@@ -68,7 +79,7 @@ Available property configuration (Exactly the same as Model validator).
 | inclusion | Array |
 | exclusion | Array |
 
-### registerRemoteMethod(method: Function,errorHandler?: Function): APIDescriptor
+### registerRemoteMethod(method: Function,errorHandler?: Function,addToMiddleware: bool = true): APIDescriptor
 
 Register a new remote Method (only take non-anonymous asynchronous function).
 
