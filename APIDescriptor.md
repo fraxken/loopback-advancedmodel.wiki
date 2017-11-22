@@ -1,8 +1,19 @@
 # APIDescriptor
 
-Functional (Factory) API Descriptor (Methods can be chained). 
+Functional (Factory) API Descriptor (Methods can be chained). Every remoteMethod from loopbackModel return a APIDescriptor class instance.
+
+You can create your own APIDescriptor (maybe if you want to extend some Description later).
+
+```js
+const advancedmodel = require('loopback-advancedmodel');
+
+const defaultAPI = new advancedmodel.APIDescriptor();
+```
 
 ## API
+
+### extend(API: APIDescriptor): this
+Extend by a another APIDescriptor (it make a deep clone of the extended API).
 
 ### http(path: String,verb: String): this
 
@@ -32,7 +43,7 @@ Shortcut for `Descriptor.http(path,'delete')`
 
 Shortcut for `Descriptor.http(path,'patch')`
 
-### accept({ arg: String, type: String, required: Boolean, source?: String }): this
+### accept({ arg: String, type: String, required: Boolean, source?: String, validation?: Function }): this
 
 Add a new accepted argument ! The source is optional and can be set to : res,req or body ! 
 
