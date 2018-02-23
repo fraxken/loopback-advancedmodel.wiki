@@ -1,72 +1,77 @@
 # loopbackModel
 
-Create a new loopback model 
-```js
-const advancedmodel = require('loopback-advancedmodel'); 
-
-// Create MyModel
-const MyModel = new advancedmodel(); 
-
-// Listen for event 'dataSourceAttached'
-MyModel.on('dataSourceAttached',() => {
-    console.log('data source attached to MyModel');
-});
-
-// Export MyModel
-module.exports = MyModel.export();
-```
+Improved version of the original Loopback Model. It will help you to build Model by letting you write much clean code.
 
 ## API
 
-### constructor(options)
+#### constructor(options: { isAuthenticated: Boolean })
 
-Create a new advanced model (no options). The only option available is `isAuthenticated`. The default value of this option is `false` but if you update it for `true` all remoteMethods will be locked to only `$authenticated` role.
-
-### export(customHandler: Function): Function
-
-Export model. Can take a customHandler (will be executed like the original loopback Model export).
-
-```js
-module.exports = MyModel.export((Model) => {
-    // ... Use original Model handler here!
+```javascript
+const AdminPannel = new advancedmodel({
+    isAuthenticated: true
 });
 ```
 
-### defaultErrorHandler(handler: Function): this
+Create a new advanced model. The only option available is `isAuthenticated`. The default value of isAuthenticated option is `false` but if you update it for `true` all remoteMethods will be locked to only `$authenticated` role.
 
-Define a default error handler that will be used by default by every remoteMethod
+---
+
+#### export(customHandler: (originalModel) => void): Function
+
+```javascript
+module.exports = AdminPannel.export(function(originalModel) {
+    // Do action on originalModel
+});
+```
+
+Execute and return the expected Loopback model. Can take a customHandler (will be executed with the original copy of the model as first argument).
+
+---
+
+#### defaultErrorHandler(handler: (err: Error) => Boolean | void): this
 
 ```js
-MyModel.defaultErrorHandler(function errorHandler(E) {
-    console.error('Remote method failed!');
+AdminPannel.defaultErrorHandler(function errorHandler(E) {
+    console.error('One of the Model remote method failed !!!');
+    console.error(E);
     return true; // Dont throw an error into the middleware.
 });
 ```
 
-### disableAllMethods(except: Array<String>): this
+Define a default error handler that will be used by default by every remoteMethod. Return true as final statment if you do not want to propagate the error into the HTTP Server middleware.
 
-Disable all built-in methods (You can pass a array of strings with all built-in methods you doesn't want to deactive)
+> **Limitation :** Originaly we wanted to expose HTTP.Response to close the HTTP request from there. But that seem to be not possible because of some design limitation of Loopback version 3.
+
+---
+
+#### disableAllMethods(except: String[]): this
 
 ```js
-MyModel.disableAllMethods(['create','findOne']);
+AdminPannel.disableAllMethods([ 'create', 'find' ]);
 ```
 
-### property(propertyName: string,configuration: Object): this
+Disable all built-in methods (The method can take an array of strings with all built-in methods you doesn't want to disable).
+
+---
+
+#### property(propertyName: string, configuration: Object): this
 
 Create a new property with some validation configuration
 
 ```js
-MyModel.property('id',{
+// Define User property 'id' as unique
+UserModel.property('id',{
     unique: true
 }); 
 
-MyModel.property('name',{
+// Define User property 'name' with a min/max length.
+UserModel.property('name',{
     min_length: 2,
     max_length: 12
 });
 ```
 
-Available property configuration (Exactly the same as Model validator).
+All available properties are listed bellow (All the same as Loopback ModelValidator).
 
 | Property | Type |
 | --- | --- |
@@ -79,9 +84,11 @@ Available property configuration (Exactly the same as Model validator).
 | inclusion | Array |
 | exclusion | Array |
 
-### registerRemoteMethod(method: Function,errorHandler?: Function,addToMiddleware: bool = true): APIDescriptor
+---
 
-Register a new remote Method (only take non-anonymous asynchronous function).
+#### registerRemoteMethod(method: AsyncFunction, errorHandler?: Function, addToMiddleware: Boolean): APIDescriptor
+
+Register a new remote Method (only take **non-anonymous asynchronous function**).
 
 ```js
 async function listObjects({ params = [], model, app }) {
@@ -98,6 +105,8 @@ MyModel.registerRemoteMethod(listObjects,(E) => {
 
 The method will return a new APIDescriptor object to describe the REST endpoint ! (See the APIDescriptor API for further informations).
 
-### observe(hookName: string,hookHandler: Function): this
+---
+
+#### observe(hookName: string, hookHandler: Function): this
 
 Observe overhead of the original observe Model method (nothing new right here).
